@@ -27,3 +27,11 @@
   .import-tools-list { grid-template-columns: 1fr; gap: .2rem; }
   .import-tools-list dd { margin-bottom: .65rem; }
 }
+ 
+/* PDF pages are normal images, not nested/plugin frames; works in Google Sites. */
+.import-pdf-pages { width:100%; min-width:0; max-width:100%; height:clamp(440px,72vh,880px); overflow:auto; background:#282b28; padding:12px; box-sizing:border-box; scrollbar-gutter:stable; }
+.import-pdf-pages:focus-visible { outline:2px solid #d76552; outline-offset:3px; }
+.import-pdf-pages .import-pdf-page { margin:0 auto 14px; padding:0; display:block; max-width:100%; border:0; background:transparent; }
+.import-pdf-page .import-pdf-sheet { display:block; width:100%; height:auto; max-width:100%; object-fit:contain; background:white; }
+.import-pdf-page .import-pdf-caption { color:#eee; text-align:center; font-size:.75rem; padding:.45rem 0 0; margin:0; background:transparent; }
+@media (max-width:680px) { .import-pdf-pages { height:64dvh; min-height:300px; padding:6px; } }

@@ -260,7 +260,20 @@ function media(el,title,source){
   const m=localMedia(source);
   if(!m?.path || /^(https?:|\/\/|data:)/i.test(m.path)){note(box,missing);return box;}
   if((m.type||'').includes('pdf')||m.path.toLowerCase().endsWith('.pdf')){
-    const pdf=add(box,'iframe','import-pdf');pdf.title=tr(title);pdf.src=m.path;pdf.loading='lazy';
+    // Native PDF iframe viewers are blocked inside some embedded sites. Render original pages directly.
+    const pages=(window.ARCHIVE_PDF_PAGES||{})[m.path];
+    if(!pages?.length){note(box,missing);return box;}
+    const pdf=add(box,'div','import-pdf-pages');
+    pdf.tabIndex=0;pdf.setAttribute('role','region');pdf.setAttribute('aria-label',tr(title));
+    pages.forEach((page,index)=>{
+      const f=add(pdf,'figure','import-pdf-page');
+      const i=add(f,'img','import-pdf-sheet');
+      const label=tr(L('Page','Pagina','\u9875'))+' '+(index+1)+' / '+pages.length;
+      i.alt=tr(title)+' - '+label;i.width=page.width;i.height=page.height;
+      i.loading=index===0?'eager':'lazy';i.decoding='async';i.src=page.path;
+      i.addEventListener('error',()=>{note(f,missing)},{once:true});
+      add(f,'figcaption','import-pdf-caption',label);
+    });
   }else if((m.type||'').includes('video')||/\.(mp4|webm|mov)$/i.test(m.path)){
     const video=add(box,'video','import-video');video.controls=true;video.preload='metadata';video.playsInline=true;video.src=m.path;video.setAttribute('aria-label',tr(title));video.addEventListener('error',()=>{note(box,missing)},{once:true});
   }else note(box,missing);

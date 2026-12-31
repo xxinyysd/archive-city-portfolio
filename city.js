@@ -3,6 +3,7 @@ import runArt from './art/illustration-0.png';
 import run2Art from './art/illustration-1.png';
 import nameArt from './art/illustration-2.png';
 import modelArt from './art/model-0.png';
+import constructionSign from './art/city/construction-sign.png';
 import {createOC} from './art/city/character.js';
 import {CITY_START,entranceFor,planRoute,routeLength,routeAt} from './art/city/navigation.js';
 export const sites=[
@@ -73,6 +74,18 @@ for(let s of sites.slice(4)){
  if(s.id==='echoes'){room(s,'#505852','#747e74','#353d36');table(s,0,-4,16,5,'#656c61');for(let x of[-5,0,5])screen(s,x,3.1,-5.5,4.2,2.8,x===0?'#99b6ac':'#617d74');chair(s,0,0);b(s,-8,.65,5,2.3,6,3.1,'#3d453d');for(let i=0;i<6;i++)b(s,-8,1.1+i*.7,6.58,1.6,.23,.12,'#7a8c77')}
  if(s.id==='photo'){room(s,'#817c68','#a19d89','#635d4c');for(let x of[-7,0,7]){b(s,x,4.5,z,5.6,4.4,.35,'#494c40');b(s,x,4.7,z+.23,5.0,4,.10,'#9b9e8d')}bench(s,0,1,8,'#77735e');b(s,7,.65,6,4.4,2.5,4.4,'#5e6759');figure(s,-4,4,'#9a9987')}
 }
+ // wall panels for the three works in development, facing the room interior.
+function constructionPanel(s){
+ const width=Math.min(s.d-3,17),height=width*320/1024;
+ const x=s.x-s.w/2+.735,y=9.0-height/2,z=s.z;
+ const tex=textureLoader.load(constructionSign,()=>{if(ready)render()});
+ tex.colorSpace=THREE.SRGBColorSpace;
+ const mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,height),new THREE.MeshBasicMaterial({map:tex,side:THREE.FrontSide}));
+ mesh.rotation.y=Math.PI/2;mesh.position.set(x,y+height/2,z);mesh.userData.id=s.id;scene.add(mesh);meshes.push(mesh);
+ const img=new Image();img.onload=()=>{if(ready)render()};img.src=constructionSign;
+ images.push({axis:'x',x,y,z,w:width,h:height,img});
+}
+for(const s of [A,B,D])constructionPanel(s);
 const actor=createOC();let actorX=CITY_START.x,actorZ=CITY_START.z,actorHeading=0;scene.add(actor.group);actor.pose(actorX,actorZ,actorHeading);
 const ambient=new THREE.HemisphereLight('#e7e9d8','#555d52',2.5);scene.add(ambient);const sun=new THREE.DirectionalLight('#fff4da',3.3);sun.position.set(45,115,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-110,right:110,top:110,bottom:-110,near:1,far:230});sun.shadow.bias=-.0003;scene.add(sun);
 try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;mount.appendChild(renderer.domElement);fallback.hidden=true;onState(true)}catch(e){fallback.hidden=false;onState(false)}
@@ -84,7 +97,7 @@ function fallbackDraw(){let ctx=fallback.getContext('2d');const d=fallback.width
 function face(points,color,stroke=false){let a=points.map(p=>proj(...p));faces.push({a,z:a.reduce((r,p)=>r+p.depth,0)/a.length,color,stroke,layer,elevation})}
 for(let s of specs){let {x,y,z,sx,sy,sz,color,circle}=s,ux=sx/2,uz=sz/2,yt=y+sy;layer=y<.64?0:1;elevation=yt;let v=[[x-ux,y,z-uz],[x+ux,y,z-uz],[x+ux,y,z+uz],[x-ux,y,z+uz]],t=v.map(a=>[a[0],yt,a[2]]);
 if(circle){let cap=[];for(let i=0;i<24;i++){let a=(i/24)*Math.PI*2;cap.push([x+ux*Math.cos(a),yt,z+uz*Math.sin(a)])}face(cap,rgba(color,1.13),true);continue}if(sy>0.15){face([v[1],v[2],t[2],t[1]],rgba(color,.63),true);face([v[2],v[3],t[3],t[2]],rgba(color,.77),true);face([v[3],v[0],t[0],t[3]],rgba(color,.90),true);face([v[0],v[1],t[1],t[0]],rgba(color,.82),true)}face(t,rgba(color,1.13),sy>.2)}
-for(let a of images){if(!a.img.complete||!a.img.naturalWidth)continue;let pts=[[a.x-a.w/2,a.y+a.h,a.z],[a.x+a.w/2,a.y+a.h,a.z],[a.x+a.w/2,a.y,a.z],[a.x-a.w/2,a.y,a.z]].map(p=>proj(...p));faces.push({a:pts,z:pts.reduce((r,p)=>r+p.depth,0)/4,layer:1,elevation:0,img:a.img})}
+for(let a of images){if(!a.img.complete||!a.img.naturalWidth)continue;let pts=(a.axis==='x'?[[a.x,a.y+a.h,a.z+a.w/2],[a.x,a.y+a.h,a.z-a.w/2],[a.x,a.y,a.z-a.w/2],[a.x,a.y,a.z+a.w/2]]:[[a.x-a.w/2,a.y+a.h,a.z],[a.x+a.w/2,a.y+a.h,a.z],[a.x+a.w/2,a.y,a.z],[a.x-a.w/2,a.y,a.z]]).map(p=>proj(...p));faces.push({a:pts,z:pts.reduce((r,p)=>r+p.depth,0)/4,layer:1,elevation:0,img:a.img})}
 layer=1;elevation=0;actor.fallbackFaces(face);
 faces.sort((a,b)=>a.layer-b.layer||(a.layer===0?a.elevation-b.elevation:b.z-a.z));for(let f of faces){if(f.img){let p=f.a;ctx.save();ctx.transform(p[1].x-p[0].x,p[1].y-p[0].y,p[3].x-p[0].x,p[3].y-p[0].y,p[0].x,p[0].y);ctx.drawImage(f.img,0,0,1,1);ctx.restore();continue}ctx.beginPath();f.a.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=f.color;ctx.fill();if(f.stroke){ctx.strokeStyle='#252e2525';ctx.lineWidth=.5;ctx.stroke()}}
 }

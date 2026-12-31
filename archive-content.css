@@ -1,0 +1,29 @@
+/* Local portfolio archive media. The existing city palette and archive paper are preserved. */
+.import-content { min-width: 0; max-width: 100%; }
+.import-content .import-art { background: transparent; }
+.import-content .import-note { margin: .6rem 0; padding: .6rem .8rem; border-inline-start: 2px solid currentColor; opacity: .76; font-size: .88rem; line-height: 1.55; }
+.import-content .import-reference { overflow-wrap: anywhere; font-size: .85rem; opacity: .8; }
+.import-tools-list { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .45rem .8rem; align-items: start; }
+.import-tools-list dt { font-weight: 600; }
+.import-tools-list dd { margin: 0; opacity: .78; }
+.import-rule { margin: 1.7rem 0; border: 0; border-top: 1px solid currentColor; opacity: .38; }
+.import-embed { min-width: 0; max-width: 100%; padding: .8rem; }
+.import-embed .import-video { display: block; width: 100%; max-height: 72vh; aspect-ratio: 16 / 9; object-fit: contain; color: white; background: #101210; border: 0; }
+.import-embed .import-pdf { display: block; width: 100%; min-height: 380px; height: clamp(440px, 72vh, 880px); border: 0; background: #282b28; color-scheme: light; }
+#imported-about .import-software { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 1rem; }
+#imported-about .import-software .software-icon { min-width: 0; margin: 0; display: flex; flex-direction: column; align-items: center; gap: .35rem; background: transparent; border: 0; text-align: center; }
+#imported-about .import-software .software-icon img { display: block; width: min(100%, 64px); height: 64px; object-fit: contain; background: transparent; }
+#imported-about .import-software figcaption { margin: 0; padding: .25rem 0; font-size: .75rem; opacity: .9; }
+/* Original monochrome transparent logos (01–05) are inverted for legibility on the existing dark About surface. */
+#imported-about .software-icon-1 img,#imported-about .software-icon-2 img,#imported-about .software-icon-3 img,#imported-about .software-icon-4 img,#imported-about .software-icon-5 img { filter: invert(.9); }
+/* Original CapCut is an opaque black-on-white image. Invert then screen-blend black away; source image remains unchanged. */
+#imported-about .software-icon-7 img { filter: invert(1); mix-blend-mode: screen; }
+#aboutPage .about-inner > [data-i="tool"],#aboutPage .about-inner > [data-i="tool"] + p { display: none; }
+@media (max-width: 680px) {
+  #imported-about .import-software { grid-template-columns: repeat(4,minmax(0,1fr)); gap: .7rem; }
+  #imported-about .import-software .software-icon img { width: min(100%,52px);height:52px; }
+  .import-embed .import-pdf { min-height: 320px; height: 64dvh; }
+  .import-embed { padding: .55rem; }
+  .import-tools-list { grid-template-columns: 1fr; gap: .2rem; }
+  .import-tools-list dd { margin-bottom: .65rem; }
+}
